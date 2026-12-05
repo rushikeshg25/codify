@@ -9,13 +9,13 @@ import (
 	"os"
 	"time"
 
-	"github.com/golang-jwt/jwt"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 type Claims struct {
 	UserId int    `json:"userId"`
 	Email  string `json:"email"`
-	jwt.StandardClaims
+	jwt.RegisteredClaims
 }
 
 type userData struct {
@@ -73,7 +73,7 @@ func codegroundTokenTTL() time.Duration {
 type CodegroundClaims struct {
 	CodegroundId string `json:"codegroundId"`
 	UserId       int    `json:"userId"`
-	jwt.StandardClaims
+	jwt.RegisteredClaims
 }
 
 // GenerateCodegroundToken mints a short-lived token that authorises the
@@ -83,11 +83,11 @@ func GenerateCodegroundToken(codegroundID string, userID int) (string, error) {
 	claims := &CodegroundClaims{
 		CodegroundId: codegroundID,
 		UserId:       userID,
-		StandardClaims: jwt.StandardClaims{
+		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   codegroundID,
-			Audience:  "codeground",
-			ExpiresAt: now.Add(codegroundTokenTTL()).Unix(),
-			IssuedAt:  now.Unix(),
+			Audience:  jwt.ClaimStrings{"codeground"},
+			ExpiresAt: jwt.NewNumericDate(now.Add(codegroundTokenTTL())),
+			IssuedAt:  jwt.NewNumericDate(now),
 			Issuer:    "codify",
 		},
 	}
@@ -111,9 +111,9 @@ func GenerateToken(email string, userId int) (string, error) {
 	claims := &Claims{
 		Email:  email,
 		UserId: userId,
-		StandardClaims: jwt.StandardClaims{
-			ExpiresAt: expirationTime.Unix(),
-			IssuedAt:  time.Now().Unix(),
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(expirationTime),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			Issuer:    "codify",
 		},
 	}
@@ -127,7 +127,7 @@ func GenerateToken(email string, userId int) (string, error) {
 }
 
 func VerifyToken(tokenString string) error {
-	token, err := jwt.Parse(tokenString, keyFunc)
+	token, err := jwt.Parse(tokenString, keyFunc, jwt.WithIssuedAt())
 	if err != nil {
 		return err
 	}
@@ -139,7 +139,7 @@ func VerifyToken(tokenString string) error {
 
 func GetUserDataFromToken(tokenString string) (userData, error) {
 	claims := &Claims{}
-	token, err := jwt.ParseWithClaims(tokenString, claims, keyFunc)
+	token, err := jwt.ParseWithClaims(tokenString, claims, keyFunc, jwt.WithIssuedAt())
 	if err != nil {
 		return userData{}, err
 	}
