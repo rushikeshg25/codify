@@ -1,4 +1,4 @@
-FROM node:20 AS base
+FROM node:22 AS base
 
 FROM base AS final
 
@@ -11,12 +11,12 @@ USER node
 
 WORKDIR /app/codeground
 COPY --chown=node:node codeground/package*.json ./
-RUN npm install
+RUN npm ci
 COPY --chown=node:node codeground ./
 
 WORKDIR /app/wss
 COPY --chown=node:node wss/package*.json ./
-RUN npm install
+RUN npm ci
 COPY --chown=node:node wss ./
 
 EXPOSE 5173 9000
