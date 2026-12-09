@@ -51,7 +51,8 @@ The editor keeps drafts by file for the current workspace session. A late file
 response cannot overwrite another selection, loading files are read-only, and
 failed loads expose Retry. Empty files are valid edits. Changes wait three
 seconds before sending; disconnected drafts remain in memory and resume when the
-socket reconnects. Switching files keeps unsent drafts, and closing the browser
+socket reconnects. Reopening a file without queued edits reloads external changes from the server.
+A response can replace only the unchanged draft that requested it. Switching files keeps unsent drafts, and closing the browser
 with queued changes triggers a warning where the browser supports it. Reloading
 or leaving the workspace can still discard in-memory drafts. The current server
 protocol has no write acknowledgment, so **sent** does not guarantee persistence.

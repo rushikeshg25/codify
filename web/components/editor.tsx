@@ -53,12 +53,12 @@ function EditorSession({ file, codegroundId, accessToken }: EditorProps) {
   const { theme } = useTheme();
   const socket = useSocket(codegroundWsUrl(codegroundId), accessToken);
   const draft = Object.hasOwn(drafts, file) ? drafts[file] : undefined;
-  const loaded = !!draft;
   const pending = pendingDrafts(drafts);
   const loadError = error?.file === file ? error.message : null;
 
   useEffect(() => {
-    if (!file || loaded) return;
+    if (!file || (draft && draft.content !== draft.sentContent)) return;
+    const previousContent = draft?.content;
     const controller = new AbortController();
     let active = true;
     setError(null);
@@ -81,7 +81,13 @@ function EditorSession({ file, codegroundId, accessToken }: EditorProps) {
           typeof result.content !== "string"
         )
           throw new Error("The file server returned invalid content.");
-        if (active) dispatch({ type: "loaded", file, content: result.content });
+        if (active)
+          dispatch({
+            type: "loaded",
+            file,
+            content: result.content,
+            previousContent,
+          });
       } catch (cause) {
         if (active)
           setError({
@@ -95,7 +101,8 @@ function EditorSession({ file, codegroundId, accessToken }: EditorProps) {
       active = false;
       controller.abort();
     };
-  }, [file, loaded, codegroundId, accessToken, retry]);
+    // Capture the selected file's draft once. Local edits must not restart a load.
+  }, [file, codegroundId, accessToken, retry]);
 
   useEffect(() => {
     if (!socket || !pending.length) return;

@@ -7,6 +7,7 @@ export type DraftAction = {
   type: "loaded" | "edited" | "sent";
   file: string;
   content: string;
+  previousContent?: string;
 };
 
 // Drafts stay attached to their file when selection or network state changes.
@@ -18,7 +19,13 @@ export function updateDrafts(
     ? state[action.file]
     : undefined;
   if (action.type === "loaded") {
-    if (current) return state; // A late response must not overwrite local edits.
+    // Refresh only the unchanged snapshot that initiated this request.
+    if (
+      current &&
+      (current.content !== current.sentContent ||
+        current.content !== action.previousContent)
+    )
+      return state;
     return {
       ...state,
       [action.file]: { content: action.content, sentContent: action.content },

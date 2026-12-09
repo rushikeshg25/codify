@@ -41,3 +41,34 @@ test("files cannot be edited before loading, including special object keys", () 
   );
   assert.equal(state["__proto__"].content, "safe");
 });
+
+test("reopening an unchanged file refreshes external edits", () => {
+  let state = updateDrafts(
+    {},
+    { type: "loaded", file: "a", content: "original" },
+  );
+  state = updateDrafts(state, {
+    type: "loaded",
+    file: "a",
+    content: "terminal edit",
+    previousContent: "original",
+  });
+  assert.equal(state.a.content, "terminal edit");
+  assert.equal(pendingDrafts(state).length, 0);
+});
+
+test("a refresh cannot replace an edit sent after the request began", () => {
+  let state = updateDrafts(
+    {},
+    { type: "loaded", file: "a", content: "original" },
+  );
+  state = updateDrafts(state, { type: "edited", file: "a", content: "new" });
+  state = updateDrafts(state, { type: "sent", file: "a", content: "new" });
+  state = updateDrafts(state, {
+    type: "loaded",
+    file: "a",
+    content: "stale",
+    previousContent: "original",
+  });
+  assert.equal(state.a.content, "new");
+});
