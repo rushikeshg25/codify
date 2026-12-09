@@ -26,7 +26,10 @@ const useSocket = (url: string, token?: string) => {
       setSocket(newSocket);
     });
 
+    newSocket.on("disconnect", () => setSocket(null));
+
     newSocket.on("connect_error", (error) => {
+      setSocket(null);
       console.error("Socket connection error:", error);
     });
 

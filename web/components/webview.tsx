@@ -11,7 +11,7 @@ const Webview = ({ codegroundId }: { codegroundId: string }) => {
 
   const handleOpenTab = () => {
     if (iframeRef.current) {
-      window.open(iframeRef.current.src, "_blank");
+      window.open(iframeRef.current.src, "_blank", "noopener,noreferrer");
     }
   };
 
@@ -35,7 +35,7 @@ const Webview = ({ codegroundId }: { codegroundId: string }) => {
   };
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex min-h-0 flex-col h-full">
       <div className="flex items-center justify-between p-2 space-x-2 border-b">
         <button
           type="button"
@@ -51,7 +51,8 @@ const Webview = ({ codegroundId }: { codegroundId: string }) => {
           className="border px-1 border-input rounded-sm w-full outline-none bg-muted text-muted-foreground"
           value={codegroundAppHost(codegroundId)}
           type="text"
-          disabled
+          readOnly
+          aria-label="Preview address"
         />
         <button
           type="button"
@@ -63,7 +64,7 @@ const Webview = ({ codegroundId }: { codegroundId: string }) => {
         </button>
       </div>
 
-      <div className="flex-1 relative">
+      <div className="flex-1 min-h-0 relative" aria-busy={isLoading}>
         {error && (
           <div className="absolute inset-0 flex items-center justify-center bg-muted">
             <div className="text-center p-4">
@@ -83,7 +84,8 @@ const Webview = ({ codegroundId }: { codegroundId: string }) => {
 
         <iframe
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-          src={`http://app-${codegroundId}.codify.localhost`}
+          src={codegroundAppUrl(codegroundId)}
+          title="Application preview"
           className="w-full h-full"
           ref={iframeRef}
           onLoad={handleIframeLoad}
