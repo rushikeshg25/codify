@@ -40,3 +40,24 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Preview and editor behavior
+
+`lib/config.ts` is the source of the preview/API/WebSocket URLs. Set
+`NEXT_PUBLIC_CODEGROUND_DOMAIN` and `NEXT_PUBLIC_CODEGROUND_SECURE=true` at build
+time for HTTPS deployments. The initial preview and refresh use the same URL.
+
+The editor keeps drafts by file for the current workspace session. A late file
+response cannot overwrite another selection, loading files are read-only, and
+failed loads expose Retry. Empty files are valid edits. Changes wait three
+seconds before sending; disconnected drafts remain in memory and resume when the
+socket reconnects. Switching files keeps unsent drafts, and closing the browser
+with queued changes triggers a warning where the browser supports it. Reloading
+or leaving the workspace can still discard in-memory drafts. The current server
+protocol has no write acknowledgment, so **sent** does not guarantee persistence.
+
+All advertised Ace language modes are bundled; `.ts` uses TypeScript, uppercase
+extensions are accepted, and unknown files use plain text. `bun test` covers
+preview configuration, draft isolation, empty edits, and mode selection in
+addition to the authentication tests. Backend, pod startup, and actual disk
+persistence require a running Codeground environment and separate verification.

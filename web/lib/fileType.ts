@@ -1,7 +1,7 @@
 export const getFileType = ({ selectedFile }: { selectedFile: string }) => {
   const splitedArray = selectedFile.split(".");
 
-  const extension = splitedArray[splitedArray.length - 1];
+  const extension = splitedArray[splitedArray.length - 1].toLowerCase();
 
   switch (extension) {
     case "js":
@@ -9,7 +9,7 @@ export const getFileType = ({ selectedFile }: { selectedFile: string }) => {
     case "jsx":
       return "javascript";
     case "ts":
-      return "javascript";
+      return "typescript";
     case "tsx":
       return "javascript";
     case "py":
@@ -43,6 +43,6 @@ export const getFileType = ({ selectedFile }: { selectedFile: string }) => {
     case "css":
       return "css";
     default:
-      return "";
+      return "text";
   }
 };
