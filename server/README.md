@@ -54,7 +54,7 @@ make clean
 
 ## Security update requirements
 
-Use Go 1.27.4 or later for the patched toolchain. The updated dependencies require
+Use Go 1.27.5 or later for the patched toolchain. The updated dependencies require
 at least Go 1.26. Session JWTs now use the maintained `github.com/golang-jwt/jwt/v5`
 library; signing keys, user fields, and token expiry remain compatible.
 
