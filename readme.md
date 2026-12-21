@@ -1,5 +1,8 @@
 # Codify
 
+Codegrounds are temporary. Each template starts its preview automatically. Save a copy of your files before leaving. Stopping or deleting the workspace removes them, as does the idle timeout (30 minutes by default). Restarting creates a fresh workspace.
+
+
 A secure, isolated playground for rapid prototyping in React and Node.js.
 
 ## Overview

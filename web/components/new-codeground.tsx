@@ -70,7 +70,8 @@ const NewCodeground = ({ onCodegroundCreated }: NewCodegroundProps) => {
         <AlertDialogHeader>
           <AlertDialogTitle>New Codeground</AlertDialogTitle>
           <AlertDialogDescription>
-            Name your codeground and pick a template to get started.
+            Files are temporary. Save a copy before leaving. Stopping, deleting,
+            or timing out a codeground permanently removes its files.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="grid items-center w-full gap-4">
