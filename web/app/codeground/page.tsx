@@ -104,6 +104,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
+        <p className="text-sm text-muted-foreground">
+          Save your files before leaving. Stopped and expired codegrounds lose their files.
+        </p>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {isLoading ? (
             <>

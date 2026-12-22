@@ -41,12 +41,14 @@ function resolveProjectFile(file) {
 // frontend rather than "*", so a hostile page cannot drive someone's terminal.
 const ALLOWED_ORIGIN = process.env.CORS_ALLOW_ORIGIN || "http://localhost:3000";
 
+const terminalEnv = { ...process.env };
+delete terminalEnv.CODEGROUND_TOKEN_KEY;
 const ptyProcess = pty.spawn("bash", [], {
   name: "xterm-color",
   cols: 80,
   rows: 30,
   cwd: DIR,
-  env: process.env,
+  env: terminalEnv,
 });
 const fileMap = new Map();
 const app = express();
